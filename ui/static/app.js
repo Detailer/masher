@@ -225,6 +225,12 @@ byId('transaction-rows').addEventListener('change', (event) => {
   }
 });
 
+document.addEventListener('click', (event) => {
+  document.querySelectorAll('.tag-picker[open]').forEach((picker) => {
+    if (!picker.contains(event.target)) picker.removeAttribute('open');
+  });
+});
+
 document.querySelectorAll('th button[data-sort]').forEach((button) => button.addEventListener('click', () => {
   if (state.sort === button.dataset.sort) state.ascending = !state.ascending;
   else { state.sort = button.dataset.sort; state.ascending = !['date', 'amount'].includes(state.sort); }
