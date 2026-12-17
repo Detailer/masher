@@ -115,9 +115,14 @@ def _save_mappings(reviewed, mappings_path, taxonomy):
     existing = {description_key(item.get('description')): item for item in mappings}
 
     category_ids = {str(item['id']) for item in taxonomy['categories']}
+    category_tags = taxonomy.get('category_tags')
+    if category_tags is None:
+        category_tags = taxonomy.get('links')
+    if category_tags is None:
+        raise ValueError('Taxonomy is missing category/tag links.')
     valid_links = {
         (str(link['category_id']), str(link['tag_id']))
-        for link in taxonomy['category_tags']
+        for link in category_tags
     }
     known_tag_ids = {str(item['id']) for item in taxonomy['tags']}
     unassigned_tag_ids = known_tag_ids - {tag_id for _, tag_id in valid_links}

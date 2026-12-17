@@ -297,7 +297,7 @@ def save():
                 mapping_counts = _save_mappings(mapping_updates, review_state['mappings_path'], taxonomy)
             if always_omitted:
                 _save_omissions(list(always_omitted.values()), review_state['omissions_path'])
-        except OSError as error:
+        except (OSError, ValueError, TypeError, KeyError) as error:
             if download_kind != 'sync':
                 raise
             persistence_warning = (
