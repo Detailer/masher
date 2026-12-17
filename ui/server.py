@@ -226,33 +226,30 @@ def save():
                 'key': key,
                 'category_id': category_id,
                 'tag_ids': tag_ids,
-                'toshl_description': description,
                 'original_category_id': original.get('category_id') or None,
                 'original_tag_ids': [str(value) for value in original_tags],
-                'original_toshl_description': str(original.get('toshl_description') or '').strip(),
             }
             selections.setdefault(selection_key, []).append(selected)
-            reviewed.append({**original, 'amount': amount, 'index': position})
+            reviewed.append({**original, 'amount': amount, 'toshl_description': description, 'index': position})
 
         resolved = {}
         for key, rows in selections.items():
             if key in omitted_keys or key in {f'__row_{index}' for index in omitted_rows}:
                 continue
             edits = {
-                (row['category_id'], tuple(row['tag_ids']), row['toshl_description'])
+                (row['category_id'], tuple(row['tag_ids']))
                 for row in rows
-                if (row['category_id'], tuple(row['tag_ids']), row['toshl_description']) !=
-                (row['original_category_id'], tuple(row['original_tag_ids']), row['original_toshl_description'])
+                if (row['category_id'], tuple(row['tag_ids'])) !=
+                (row['original_category_id'], tuple(row['original_tag_ids']))
             }
             if len(edits) > 1:
-                raise ValueError(f'Rows for {rows[0]["description"]!r} have conflicting edits. Repeated descriptions must share category, tags, and Toshl description.')
+                raise ValueError(f'Rows for {rows[0]["description"]!r} have conflicting category or tag edits. Repeated descriptions share one category/tag mapping.')
             if edits:
-                category_id, tag_ids, description = next(iter(edits))
+                category_id, tag_ids = next(iter(edits))
             else:
                 category_id = rows[0]['original_category_id']
                 tag_ids = tuple(rows[0]['original_tag_ids'])
-                description = rows[0]['original_toshl_description']
-            resolved[key] = (category_id, list(tag_ids), description)
+            resolved[key] = (category_id, list(tag_ids))
             if category_id and rows[0]['key']:
                 mapping_updates[rows[0]['key']] = {
                     'description': rows[0]['description'],
@@ -266,8 +263,8 @@ def save():
             key = description_key(row.get('normalised_description'))
             if key in omitted_keys or position in omitted_rows:
                 continue
-            category_id, tag_ids, description = resolved[key or f'__row_{position}']
-            row.update(category_id=category_id, tag_ids=tag_ids, toshl_description=description,
+            category_id, tag_ids = resolved[key or f'__row_{position}']
+            row.update(category_id=category_id, tag_ids=tag_ids,
                        match_method='manual' if category_id else 'unknown')
             output_rows.append(row)
 

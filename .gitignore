@@ -17,3 +17,6 @@ input/
 
 # Local secrets
 .env
+
+# Local project notes
+TODO.md
