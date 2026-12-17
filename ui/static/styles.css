@@ -188,7 +188,9 @@ td:has(.tag-picker[open]) { position: relative; z-index: 6; }
 .pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; margin-top: 14px; }
 .pager .button:first-child { justify-self: start; } .pager .button:last-child { justify-self: end; }
 .pager strong { color: var(--soft); font: 12px var(--mono); }
-.save-status { min-height: 24px; margin-top: 12px; }
+.save-status { margin-top: 12px; padding: 10px 12px; border-left: 2px solid var(--line-strong); background: var(--panel); line-height: 1.5; }
+.save-status:empty { display: none; }
+.save-status.error { border-left-color: var(--ink); }
 .downloads { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 0 10px; }
 .downloads[hidden] { display: none; }
 footer { margin-top: auto; padding-top: 18px; color: var(--muted); font: 11px var(--sans); }
